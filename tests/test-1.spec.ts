@@ -8,7 +8,7 @@ test('test', async ({ page }) => {
   // const context = await browser.newContext();
   // const page = await context.newPage();
   await page.goto('https://keelbill.in/landing');
-  await expect(page).toHaveTitle('KeelBill Ledger');
+  await expect(page).toHaveTitle('KeelBill — Billing, Inventory & Sales Management Software');
   await page.getByRole('link',{name: 'Get started'}).click();
   await logindetails(page);
   //verify the login successful mesage

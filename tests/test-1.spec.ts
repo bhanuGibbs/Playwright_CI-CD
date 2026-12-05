@@ -15,6 +15,7 @@ test('test', async ({ page }) => {
   await expect(page.getByText('Logged in successfully')).toBeVisible();
   await expect(page.getByText('Logged in successfully')).toHaveText('Logged in successfully'); 
   console.log("login successfully");
+  console.log("cicd");
   await totalinvoicegenetated(page);
   await page.getByText('Create document').click();
   //await page.getByLabel('Customer Name').fill('bhanuPrakash');

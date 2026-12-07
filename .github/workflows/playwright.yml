@@ -3,8 +3,8 @@ name: Playwright Tests
 on:
   workflow_dispatch:
 
-  schedule:
-    - cron: '*/5 * * * *'
+  #schedule:
+   # - cron: '*/5 * * * *'
 
   push:
     branches: [main, master]
@@ -12,9 +12,9 @@ on:
   pull_request:
     branches: [main, master]
 
-  #schedule:
+  schedule:
     # 11:00 PM IST = 17:30 UTC
-    #- cron: '30 17 * * *'
+    - cron: '30 17 * * *'
 
 jobs:
   test:

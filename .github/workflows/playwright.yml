@@ -3,14 +3,15 @@ name: Playwright Tests
 on:
   workflow_dispatch:
 
-  #schedule:
-   # - cron: '*/5 * * * *'
-
   push:
-    branches: [main, master]
+    branches:
+      - main
+      - master
 
   pull_request:
-    branches: [main, master]
+    branches:
+      - main
+      - master
 
   schedule:
     # 11:00 PM IST = 17:30 UTC
@@ -31,12 +32,14 @@ jobs:
           node-version: lts/*
 
       - name: Show Environment Info
+        shell: pwsh
         run: |
           echo "===== Environment Information ====="
+          echo "Triggered by: ${{ github.event_name }}"
           node --version
           npm --version
-          pwd
-          ls -la
+          Get-Location
+          Get-ChildItem -Force
 
       - name: Install Dependencies
         run: |
@@ -46,7 +49,7 @@ jobs:
       - name: Install Playwright Browsers
         run: |
           echo "===== Installing Playwright Browsers ====="
-          npx playwright install --with-deps
+          npx playwright install
 
       - name: Run Playwright Tests
         run: |

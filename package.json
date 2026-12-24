@@ -6,6 +6,8 @@
   "scripts": {
     "test": "node run-tests.js",
     "test:browserstack": "node run-tests.js",
+    "test:browserstack:health": "node run-tests.js --health",
+    "check:browserstack:build": "node scripts/check-browserstack-builds.js",
     "report:allure": "allure generate allure-results --clean -o allure-report",
     "open:allure": "allure generate allure-results --clean -o allure-report --open"
   },

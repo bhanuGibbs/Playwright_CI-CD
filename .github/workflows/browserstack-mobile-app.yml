@@ -27,41 +27,104 @@ on:
     # 11:00 PM IST = 17:30 UTC
     - cron: '30 17 * * *'
 
+permissions:
+  contents: read
+
 jobs:
   test:
+    name: BrowserStack Mobile Automation
     timeout-minutes: 60
     runs-on: ubuntu-latest
 
+    env:
+      # BrowserStack credentials
+      BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+      BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+
+      # Uploaded application identifiers
+      BROWSERSTACK_ANDROID_APP: ${{ secrets.BROWSERSTACK_ANDROID_APP }}
+      BROWSERSTACK_IOS_APP: ${{ secrets.BROWSERSTACK_IOS_APP }}
+
+      # Platform selection
+      BROWSERSTACK_PLATFORM: ${{ inputs.platform || vars.BROWSERSTACK_PLATFORM || 'both' }}
+
+      # BrowserStack project and execution details
+      BROWSERSTACK_PROJECT_NAME: ${{ secrets.BROWSERSTACK_PROJECT_NAME || 'Native Mobile App' }}
+      BROWSERSTACK_BUILD_NAME: Native App Test #${{ github.run_number }}
+
+      # Expected application versions
+      EXPECTED_ANDROID_VERSION: ${{ secrets.EXPECTED_ANDROID_VERSION }}
+      EXPECTED_IOS_VERSION: ${{ secrets.EXPECTED_IOS_VERSION }}
+
+      # BrowserStack remote endpoint
+      BROWSERSTACK_REMOTE_URL: https://hub-cloud.browserstack.com/wd/hub
+
     steps:
+
+      # STEP 1: Checkout source code
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # STEP 2: Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: 'lts/*'
 
+      # STEP 3: Install dependencies
       - name: Install Dependencies
         id: install
         run: npm ci
 
-      - name: Launch app on BrowserStack
-        run: npm run test:browserstack
-        env:
-          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
-          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
-          BROWSERSTACK_ANDROID_APP: ${{ secrets.BROWSERSTACK_ANDROID_APP }}
-          BROWSERSTACK_IOS_APP: ${{ secrets.BROWSERSTACK_IOS_APP }}
-          BROWSERSTACK_PLATFORM: ${{ github.event.inputs.platform || vars.BROWSERSTACK_PLATFORM || 'both' }}
-          BROWSERSTACK_PROJECT_NAME: Native Mobile App
-          BROWSERSTACK_BUILD_NAME: "Native App Smoke Test #${{ github.run_number }}"
-          BROWSERSTACK_REMOTE_URL: https://hub-cloud.browserstack.com/wd/hub
+      # STEP 4: Validate BrowserStack connectivity
+      - name: Check BrowserStack Connectivity
+        run: |
+          echo "Checking BrowserStack API connectivity..."
 
-      - name: Generate Allure report
+          curl --fail --silent --show-error \
+            --retry 2 \
+            --connect-timeout 10 \
+            --max-time 30 \
+            -u "$BROWSERSTACK_USERNAME:$BROWSERSTACK_ACCESS_KEY" \
+            "https://api-cloud.browserstack.com/app-automate/recent_apps" \
+            -o /dev/null
+
+          echo "BrowserStack API is responding."
+
+      # STEP 5: Verify uploaded app build
+      - name: Verify Latest App Build
+        run: |
+          echo "Verifying application build availability..."
+
+          node scripts/check-browserstack-builds.js
+
+          echo "Application build verification passed."
+
+      # STEP 6: Run application health tests
+      - name: Run Application Health Tests
+        run: |
+          echo "Running application health tests..."
+
+          npm run test:browserstack:health
+
+          echo "Application health tests passed."
+
+      # STEP 7: Execute complete automation suite
+      - name: Execute Full Automation Suite
+        run: |
+          echo "Starting full mobile automation suite..."
+
+          npm run test:browserstack
+
+          echo "Full automation execution completed."
+
+      # STEP 8: Generate Allure report
+      - name: Generate Allure Report
         if: always() && steps.install.outcome == 'success'
         run: npm run report:allure
 
-      - name: Upload Allure report and screenshots
+      # STEP 9: Upload test reports and screenshots
+      - name: Upload Allure Report and Screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:

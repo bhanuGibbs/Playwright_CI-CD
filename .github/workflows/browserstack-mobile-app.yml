@@ -46,7 +46,7 @@ jobs:
       BROWSERSTACK_IOS_APP: ${{ secrets.BROWSERSTACK_IOS_APP }}
 
       # Platform selection
-      BROWSERSTACK_PLATFORM: ${{ inputs.platform || vars.BROWSERSTACK_PLATFORM || 'both' }}
+      BROWSERSTACK_PLATFORM: ${{ inputs.platform || secrets.BROWSERSTACK_PLATFORM || 'android' }}
 
       # BrowserStack project and execution details
       BROWSERSTACK_PROJECT_NAME: ${{ secrets.BROWSERSTACK_PROJECT_NAME || 'Native Mobile App' }}

@@ -96,7 +96,7 @@ jobs:
         run: |
           echo "Verifying application build availability..."
 
-          node check-browserstack-builds.js
+          node utils/check-browserstack-builds.js
 
           echo "Application build verification passed."
 
